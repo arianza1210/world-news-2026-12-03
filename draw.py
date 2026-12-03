@@ -43,19 +43,6 @@ def vgrad(x, y, w, h, top, bottom):
         d.line((x, y + i, x + w - 1, y + i), fill=tuple(round(p + (q - p) * t) for p, q in zip(a, b)))
 
 
-def vignette(x, y, w, h, strength=16):
-    """Darken the edges of an illustration so each card reads as a framed picture."""
-    x, y, w, h = int(x), int(y), int(w), int(h)
-    if w < 8 or h < 8:
-        return
-    base = img.crop((x, y, x + w, y + h)).convert('RGBA')
-    layer = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    pen = ImageDraw.Draw(layer)
-    for i in range(7):
-        pen.rectangle((i, i, w - 1 - i, h - 1 - i), outline=(8, 10, 14, strength))
-    img.paste(Image.alpha_composite(base, layer).convert('RGB'), (x, y))
-
-
 def clip(s, f, width):
     if d.textlength(s, font=f) <= width:
         return s
@@ -114,39 +101,26 @@ def smoke(x, y, scale, colour='#8d949c'):
 
 
 # ---------------------------------------------------------------- illustrations
-def flame(cx, cy, scale, c1='#e0662f', c2='#f6b03c'):
-    d.polygon([(cx - 9 * scale, cy), (cx - 3 * scale, cy - 16 * scale), (cx + 1 * scale, cy - 6 * scale),
-               (cx + 5 * scale, cy - 20 * scale), (cx + 10 * scale, cy)], fill=c1)
-    d.polygon([(cx - 4 * scale, cy), (cx, cy - 9 * scale), (cx + 4 * scale, cy)], fill=c2)
-
-
-def smoke(x, y, scale, colour='#8d949c'):
-    for i in range(3):
-        d.ellipse((x - 14 * scale + i * 9 * scale, y - 12 * scale - i * 7 * scale,
-                   x + 16 * scale + i * 9 * scale, y + 8 * scale - i * 7 * scale), fill=colour)
-
-
 def scene(x, y, w, h, kind):
     if kind == 'kyiv':
         vgrad(x, y, w, h, '#101a2c', '#3d4a63')
-        d.ellipse((x + w * 0.70, y + h * 0.10, x + w * 0.84, y + h * 0.26), fill='#ded8c6')
+        d.ellipse((x + w * 0.68, y + h * 0.1, x + w * 0.82, y + h * 0.26), fill='#ded8c6')
         smoke(x + w * 0.30, y + h * 0.30, w / 300)
+        smoke(x + w * 0.66, y + h * 0.34, w / 330, '#7c848d')
         for bx, top in ((0.04, 0.34), (0.28, 0.20), (0.52, 0.30)):
-            d.rectangle((x + w * bx, y + h * top, x + w * (bx + 0.18), y + h * 0.78), fill='#2b3852')
-            d.rectangle((x + w * (bx + 0.18) - 2, y + h * top, x + w * (bx + 0.18), y + h * 0.78), fill='#22304a')
+            d.rectangle((x + w * bx, y + h * top, x + w * (bx + 0.2), y + h * 0.78), fill='#2b3852')
+            d.rectangle((x + w * (bx + 0.2) - 3, y + h * top, x + w * (bx + 0.2), y + h * 0.78), fill='#22304a')
             for row in range(5):
                 for col in range(4):
                     lit = (row * 3 + col * 5) % 7 < 3
-                    d.rectangle((x + w * (bx + 0.03 + col * 0.038), y + h * (top + 0.06 + row * 0.09),
-                                 x + w * (bx + 0.055 + col * 0.038), y + h * (top + 0.105 + row * 0.09)),
+                    d.rectangle((x + w * (bx + 0.035 + col * 0.04), y + h * (top + 0.06 + row * 0.09),
+                                 x + w * (bx + 0.062 + col * 0.04), y + h * (top + 0.105 + row * 0.09)),
                                 fill='#f4c86a' if lit else '#1c2942')
         d.rectangle((x, y + h * 0.78, x + w, y + h), fill='#303b4c')
+        d.polygon([(x + w * 0.10, y + h * 0.78), (x + w * 0.20, y + h * 0.52), (x + w * 0.24, y + h * 0.56),
+                   (x + w * 0.15, y + h * 0.78)], fill='#3a4558')
         flame(x + w * 0.16, y + h * 0.80, w / 300)
         flame(x + w * 0.62, y + h * 0.79, w / 380)
-        for i in range(9):
-            ex = x + w * (0.10 + 0.09 * i)
-            ey = y + h * (0.62 - 0.035 * (i % 4))
-            d.ellipse((ex, ey, ex + 2, ey + 2), fill='#f6b03c')
         for i, c in enumerate(['#171717', '#c8102e', '#f0c419']):
             d.rectangle((x + w * 0.06, y + h * (0.20 + i * 0.035), x + w * 0.19, y + h * (0.235 + i * 0.035)), fill=c)
         d.line((x + w * 0.125, y + h * 0.20, x + w * 0.125, y + h * 0.09), fill='#c9c3b3', width=2)
@@ -154,60 +128,71 @@ def scene(x, y, w, h, kind):
         d.line((x + w * 0.64, y + h * 0.27, x + w * 0.78, y + h * 0.27), fill='#171a1f', width=2)
     elif kind == 'korea':
         vgrad(x, y, w, h, '#d6e2de', '#b9cbc7')
-        d.rectangle((x + w * 0.22, y + h * 0.32, x + w * 0.62, y + h * 0.44), fill='#ece3cc')
-        d.polygon([(x + w * 0.22, y + h * 0.32), (x + w * 0.42, y + h * 0.20), (x + w * 0.62, y + h * 0.32)], fill='#dccfb2')
+        d.rectangle((x + w * 0.24, y + h * 0.32, x + w * 0.64, y + h * 0.44), fill='#ece3cc')
+        d.polygon([(x + w * 0.24, y + h * 0.32), (x + w * 0.44, y + h * 0.20), (x + w * 0.64, y + h * 0.32)], fill='#dccfb2')
+        d.polygon([(x + w * 0.29, y + h * 0.30), (x + w * 0.44, y + h * 0.23), (x + w * 0.59, y + h * 0.30)], fill='#efe7d1')
         for i in range(5):
-            d.rectangle((x + w * (0.255 + i * 0.072), y + h * 0.44, x + w * (0.305 + i * 0.072), y + h * 0.74), fill='#f7f0de')
-            d.rectangle((x + w * (0.295 + i * 0.072), y + h * 0.44, x + w * (0.305 + i * 0.072), y + h * 0.74), fill='#e2d7bd')
-        d.rectangle((x + w * 0.21, y + h * 0.74, x + w * 0.63, y + h * 0.80), fill='#e4dac2')
-        d.rectangle((x + w * 0.19, y + h * 0.80, x + w * 0.65, y + h * 0.86), fill='#d3c8ad')
-        d.rectangle((x + w * 0.69, y + h * 0.18, x + w * 0.91, y + h * 0.215), fill='#1a1a1a')
-        d.rectangle((x + w * 0.69, y + h * 0.215, x + w * 0.91, y + h * 0.25), fill='#c8102e')
-        d.rectangle((x + w * 0.69, y + h * 0.25, x + w * 0.91, y + h * 0.285), fill='#1b3f8f')
-        d.ellipse((x + w * 0.745, y + h * 0.13, x + w * 0.805, y + h * 0.245), fill='#d8483f')
-        d.ellipse((x + w * 0.752, y + h * 0.175, x + w * 0.798, y + h * 0.205), fill='#2f5aa8')
-        d.rectangle((x + w * 0.77, y + h * 0.40, x + w * 0.79, y + h * 0.60), fill='#6b5437')
-        d.rectangle((x + w * 0.68, y + h * 0.58, x + w * 0.875, y + h * 0.665), fill='#8a6b47')
-        d.ellipse((x + w * 0.74, y + h * 0.31, x + w * 0.82, y + h * 0.41), fill='#5c4a33')
+            d.rectangle((x + w * (0.275 + i * 0.072), y + h * 0.44, x + w * (0.325 + i * 0.072), y + h * 0.74), fill='#f7f0de')
+            d.rectangle((x + w * (0.315 + i * 0.072), y + h * 0.44, x + w * (0.325 + i * 0.072), y + h * 0.74), fill='#e2d7bd')
+        d.rectangle((x + w * 0.23, y + h * 0.74, x + w * 0.65, y + h * 0.80), fill='#e4dac2')
+        d.rectangle((x + w * 0.21, y + h * 0.80, x + w * 0.67, y + h * 0.86), fill='#d3c8ad')
+        d.rectangle((x + w * 0.71, y + h * 0.18, x + w * 0.91, y + h * 0.215), fill='#1a1a1a')
+        d.rectangle((x + w * 0.71, y + h * 0.215, x + w * 0.91, y + h * 0.25), fill='#c8102e')
+        d.rectangle((x + w * 0.71, y + h * 0.25, x + w * 0.91, y + h * 0.285), fill='#1b3f8f')
+        d.ellipse((x + w * 0.755, y + h * 0.13, x + w * 0.815, y + h * 0.245), fill='#d8483f')
+        d.ellipse((x + w * 0.762, y + h * 0.175, x + w * 0.808, y + h * 0.205), fill='#2f5aa8')
+        d.rectangle((x + w * 0.775, y + h * 0.40, x + w * 0.795, y + h * 0.60), fill='#6b5437')
+        d.rectangle((x + w * 0.69, y + h * 0.58, x + w * 0.885, y + h * 0.665), fill='#8a6b47')
+        d.ellipse((x + w * 0.745, y + h * 0.31, x + w * 0.825, y + h * 0.41), fill='#5c4a33')
     elif kind == 'climate':
         vgrad(x, y, w, h, '#0b1727', '#22374f')
-        d.ellipse((x + w * 0.06, y + h * 0.12, x + w * 0.50, y + h * 0.84), fill='#2b7fa2', outline='#d3e6ec', width=2)
-        d.ellipse((x + w * 0.13, y + h * 0.26, x + w * 0.29, y + h * 0.46), fill='#5f9e60')
-        d.ellipse((x + w * 0.31, y + h * 0.50, x + w * 0.44, y + h * 0.66), fill='#5f9e60')
+        d.ellipse((x + w * 0.07, y + h * 0.12, x + w * 0.52, y + h * 0.84), fill='#2b7fa2', outline='#d3e6ec', width=2)
+        d.ellipse((x + w * 0.14, y + h * 0.26, x + w * 0.30, y + h * 0.46), fill='#5f9e60')
+        d.ellipse((x + w * 0.33, y + h * 0.50, x + w * 0.46, y + h * 0.66), fill='#5f9e60')
+        d.ellipse((x + w * 0.19, y + h * 0.63, x + w * 0.33, y + h * 0.74), fill='#6ba76a')
         for i, c in enumerate(['#f2d05e', '#efb04a', '#e8833a', '#c2513a']):
-            d.rectangle((x + w * 0.52, y + h * (0.46 + i * 0.06), x + w + 1, y + h * (0.51 + i * 0.06)), fill=c)
-        d.rounded_rectangle((x + w * 0.64, y + h * 0.10, x + w * 0.68, y + h * 0.62), 6, fill='#f4f1e8')
+            d.rectangle((x + w * 0.55, y + h * (0.46 + i * 0.06), x + w + 1, y + h * (0.51 + i * 0.06)), fill=c)
+        d.rounded_rectangle((x + w * 0.66, y + h * 0.10, x + w * 0.70, y + h * 0.62), 6, fill='#f4f1e8')
         for i in range(6):
-            d.line((x + w * 0.68, y + h * (0.14 + i * 0.075), x + w * 0.71, y + h * (0.14 + i * 0.075)), fill='#9aa3a8', width=1)
-        d.rectangle((x + w * 0.652, y + h * 0.30, x + w * 0.668, y + h * 0.56), fill=RED)
-        d.ellipse((x + w * 0.626, y + h * 0.58, x + w * 0.694, y + h * 0.71), fill=RED)
+            d.line((x + w * 0.70, y + h * (0.14 + i * 0.075), x + w * 0.725, y + h * (0.14 + i * 0.075)), fill='#9aa3a8', width=1)
+        d.rectangle((x + w * 0.672, y + h * 0.30, x + w * 0.688, y + h * 0.56), fill=RED)
+        d.ellipse((x + w * 0.643, y + h * 0.58, x + w * 0.717, y + h * 0.71), fill=RED)
     elif kind == 'boat':
         vgrad(x, y, w, h, '#f0b06a', '#d9825a')
-        d.ellipse((x + w * 0.58, y + h * 0.16, x + w * 0.78, y + h * 0.40), fill='#f8d79a')
+        d.ellipse((x + w * 0.58, y + h * 0.16, x + w * 0.76, y + h * 0.40), fill='#f8d79a')
         vgrad(x, y + h * 0.62, w, h * 0.38, '#2f6f8d', '#1c4c66')
-        d.polygon([(x + w * 0.12, y + h * 0.54), (x + w * 0.80, y + h * 0.54), (x + w * 0.70, y + h * 0.71), (x + w * 0.22, y + h * 0.71)], fill='#7c4232')
-        d.polygon([(x + w * 0.12, y + h * 0.54), (x + w * 0.80, y + h * 0.54), (x + w * 0.79, y + h * 0.575), (x + w * 0.13, y + h * 0.575)], fill='#93513d')
-        d.rectangle((x + w * 0.28, y + h * 0.36, x + w * 0.60, y + h * 0.55), fill='#ece3cc')
+        for i in range(4):
+            d.line((x + w * (0.06 + i * 0.1), y + h * (0.80 + i * 0.03), x + w * (0.16 + i * 0.1), y + h * (0.80 + i * 0.03)), fill='#8fc0d2', width=2)
+        d.polygon([(x + w * 0.14, y + h * 0.54), (x + w * 0.80, y + h * 0.54), (x + w * 0.70, y + h * 0.71), (x + w * 0.24, y + h * 0.71)], fill='#7c4232')
+        d.polygon([(x + w * 0.14, y + h * 0.54), (x + w * 0.80, y + h * 0.54), (x + w * 0.79, y + h * 0.575), (x + w * 0.15, y + h * 0.575)], fill='#93513d')
+        d.rectangle((x + w * 0.30, y + h * 0.36, x + w * 0.62, y + h * 0.55), fill='#ece3cc')
         for i in range(5):
-            d.ellipse((x + w * (0.31 + i * 0.055), y + h * 0.42, x + w * (0.348 + i * 0.055), y + h * 0.50), fill='#2b3138')
+            d.ellipse((x + w * (0.33 + i * 0.055), y + h * 0.42, x + w * (0.368 + i * 0.055), y + h * 0.50), fill='#2b3138')
+        for i in range(3):
+            d.line((x + w * (0.36 + i * 0.07), y + h * 0.55, x + w * (0.36 + i * 0.07), y + h * 0.62), fill='#5d3a2c', width=2)
     elif kind == 'diplomacy':
         vgrad(x, y, w, h, '#c9d8cf', '#9fb5a6')
         d.rectangle((x, y + h * 0.70, x + w, y + h), fill='#6f8a72')
         d.rectangle((x + w * 0.04, y + h * 0.58, x + w * 0.96, y + h * 0.66), fill='#cbb28a')
-        d.rectangle((x + w * 0.60, y + h * 0.34, x + w * 0.96, y + h * 0.58), fill='#e8e1cd')
-        for i in range(6):
-            d.rectangle((x + w * (0.63 + i * 0.05), y + h * 0.42, x + w * (0.665 + i * 0.05), y + h * 0.52), fill='#20304a')
-        d.rectangle((x + w * 0.62, y + h * 0.38, x + w * 0.94, y + h * 0.42), fill='#d8cfb6')
-        d.rectangle((x + w * 0.10, y + h * 0.42, x + w * 0.13, y + h * 0.58), fill='#8c1c1c')
-        d.polygon([(x + w * 0.13, y + h * 0.42), (x + w * 0.44, y + h * 0.47), (x + w * 0.13, y + h * 0.52)], fill='#c8102e')
-        d.polygon([(x + w * 0.47, y + h * 0.36), (x + w * 0.51, y + h * 0.36), (x + w * 0.49, y + h * 0.30)], fill=GOLD)
+        d.rectangle((x + w * 0.10, y + h * 0.36, x + w * 0.52, y + h * 0.58), fill='#e8e1cd')
+        for i in range(7):
+            d.rectangle((x + w * (0.12 + i * 0.057), y + h * 0.44, x + w * (0.155 + i * 0.057), y + h * 0.52), fill='#20304a')
+        d.rectangle((x + w * 0.12, y + h * 0.40, x + w * 0.50, y + h * 0.44), fill='#d8cfb6')
+        d.rectangle((x + w * 0.56, y + h * 0.44, x + w * 0.60, y + h * 0.58), fill='#8c1c1c')
+        d.polygon([(x + w * 0.60, y + h * 0.44), (x + w * 0.84, y + h * 0.47), (x + w * 0.60, y + h * 0.50)], fill='#c8102e')
+        d.polygon([(x + w * 0.86, y + h * 0.36), (x + w * 0.90, y + h * 0.36), (x + w * 0.88, y + h * 0.30)], fill=GOLD)
+        d.ellipse((x + w * 0.07, y + h * 0.74, x + w * 0.12, y + h * 0.80), fill='#8fa78f')
     elif kind == 'oil':
         vgrad(x, y, w, h, '#2a6484', '#12374f')
         d.polygon([(x + w * 0.06, y + h * 0.56), (x + w * 0.78, y + h * 0.56), (x + w * 0.70, y + h * 0.74), (x + w * 0.16, y + h * 0.74)], fill='#2b333a')
+        d.polygon([(x + w * 0.06, y + h * 0.56), (x + w * 0.78, y + h * 0.56), (x + w * 0.775, y + h * 0.60), (x + w * 0.065, y + h * 0.60)], fill='#3d474e')
         d.rectangle((x + w * 0.24, y + h * 0.42, x + w * 0.56, y + h * 0.58), fill='#b9c3c2')
         d.rectangle((x + w * 0.50, y + h * 0.28, x + w * 0.56, y + h * 0.44), fill='#8e9a99')
+        d.rectangle((x + w * 0.56, y + h * 0.30, x + w * 0.72, y + h * 0.34), fill='#8e9a99')
         flame(x + w * 0.66, y + h * 0.47, w / 260)
         smoke(x + w * 0.66, y + h * 0.28, w / 520, '#6f828f')
+        for i in range(5):
+            d.line((x + w * (0.08 + i * 0.05), y + h * 0.82, x + w * (0.14 + i * 0.05), y + h * 0.82), fill='#8fb8c9', width=2)
     elif kind == 'gaza':
         vgrad(x, y, w, h, '#8d8894', '#b8a893')
         d.ellipse((x + w * 0.02, y + h * 0.04, x + w * 0.62, y + h * 0.36), fill='#4a4f55')
@@ -218,111 +203,82 @@ def scene(x, y, w, h, kind):
             d.polygon([(x + w * (0.05 + i * 0.23), y + h * 0.80), (x + w * (0.16 + i * 0.23), y + h * 0.48),
                        (x + w * (0.27 + i * 0.23), y + h * 0.80)], fill=['#e2d5ba', '#cbbfa6'][i % 2])
             d.line((x + w * (0.16 + i * 0.23), y + h * 0.48, x + w * (0.16 + i * 0.23), y + h * 0.80), fill='#8f7f62')
+            d.line((x + w * (0.16 + i * 0.23), y + h * 0.80, x + w * (0.05 + i * 0.23), y + h * 0.80), fill='#8f7f62')
     elif kind == 'space':
         vgrad(x, y, w, h, '#0a1424', '#1d2f46')
         for px, py in [(0.1, 0.16), (0.24, 0.36), (0.86, 0.2), (0.62, 0.12), (0.46, 0.74), (0.34, 0.14)]:
             d.ellipse((x + w * px, y + h * py, x + w * px + 2, y + h * py + 2), fill='#e9e4d4')
-        d.arc((x - w * 0.42, y + h * 0.30, x + w * 0.52, y + h * 2.1), 300, 22, fill='#4f7a62', width=15)
+        d.arc((x - w * 0.42, y + h * 0.30, x + w * 0.52, y + h * 2.1), 300, 22, fill='#4f7a62', width=16)
+        d.arc((x - w * 0.42, y + h * 0.30, x + w * 0.52, y + h * 2.1), 300, 22, fill='#77a688', width=6)
+        d.polygon([(x + w * 0.42, y + h * 0.40), (x + w * 0.46, y + h * 0.44), (x + w * 0.42, y + h * 0.50)], fill='#9fb4c6')
         d.rectangle((x + w * 0.44, y + h * 0.42, x + w * 0.56, y + h * 0.56), fill='#d3dade')
         d.polygon([(x + w * 0.44, y + h * 0.49), (x + w * 0.30, y + h * 0.36), (x + w * 0.30, y + h * 0.62)], fill='#4f74a0')
         d.polygon([(x + w * 0.56, y + h * 0.49), (x + w * 0.70, y + h * 0.36), (x + w * 0.70, y + h * 0.62)], fill='#4f74a0')
+        for i in range(3):
+            d.line((x + w * (0.33 + i * 0.03), y + h * (0.40 + i * 0.06), x + w * (0.43 + i * 0.03), y + h * (0.40 + i * 0.06)), fill='#3b5c80', width=1)
         d.line((x + w * 0.22, y + h * 0.88, x + w * 0.80, y + h * 0.18), fill=GOLD, width=2)
+        d.ellipse((x + w * 0.78, y + h * 0.15, x + w * 0.83, y + h * 0.20), fill=GOLD)
     elif kind == 'india':
         vgrad(x, y, w, h, '#cfdccd', '#a9bfae')
-        d.rectangle((x + w * 0.12, y + h * 0.54, x + w * 0.88, y + h * 0.80), fill='#eae2cc')
+        d.rectangle((x + w * 0.14, y + h * 0.54, x + w * 0.86, y + h * 0.80), fill='#eae2cc')
         d.ellipse((x + w * 0.30, y + h * 0.14, x + w * 0.70, y + h * 0.56), fill='#dbcdaa')
         d.ellipse((x + w * 0.36, y + h * 0.20, x + w * 0.64, y + h * 0.50), fill='#e9dfc4')
         d.rectangle((x + w * 0.485, y + h * 0.05, x + w * 0.515, y + h * 0.18), fill='#b9a173')
         for i in range(6):
-            d.rectangle((x + w * (0.17 + i * 0.109), y + h * 0.54, x + w * (0.225 + i * 0.109), y + h * 0.80), fill='#d5c7a5')
+            d.rectangle((x + w * (0.19 + i * 0.107), y + h * 0.54, x + w * (0.245 + i * 0.107), y + h * 0.80), fill='#d5c7a5')
         for i, c in enumerate(['#e07b2f', '#f4f2ea', '#2c7d4f']):
-            d.rectangle((x + w * 0.12, y + h * (0.82 + i * 0.045), x + w * 0.88, y + h * (0.865 + i * 0.045)), fill=c)
-    elif kind == 'nepal':
-        vgrad(x, y, w, h, '#c6d3d8', '#9fb2b8')
-        d.polygon([(x, y + h * 0.42), (x + w * 0.22, y + h * 0.10), (x + w * 0.46, y + h * 0.42)], fill='#7f8f96')
-        d.polygon([(x + w * 0.30, y + h * 0.42), (x + w * 0.56, y + h * 0.06), (x + w * 0.86, y + h * 0.42)], fill='#93a2a8')
-        vgrad(x, y + h * 0.50, w, h * 0.50, '#5d7f92', '#39566b')
-        for i in range(3):
-            d.rectangle((x + w * (0.08 + i * 0.28), y + h * 0.46, x + w * (0.28 + i * 0.28), y + h * 0.62), fill='#e6ddc8')
-            d.polygon([(x + w * (0.06 + i * 0.28), y + h * 0.46), (x + w * (0.18 + i * 0.28), y + h * 0.34),
-                       (x + w * (0.30 + i * 0.28), y + h * 0.46)], fill='#b58a5e')
-        for i in range(5):
-            d.line((x + w * (0.06 + i * 0.2), y + h * (0.70 + (i % 2) * 0.05), x + w * (0.16 + i * 0.2), y + h * (0.70 + (i % 2) * 0.05)), fill='#9fc0d0', width=2)
-    elif kind == 'chip':
-        vgrad(x, y, w, h, '#1a2430', '#2f4052')
-        d.rectangle((x + w * 0.30, y + h * 0.28, x + w * 0.66, y + h * 0.72), fill='#2f4a3c')
-        d.rectangle((x + w * 0.34, y + h * 0.34, x + w * 0.62, y + h * 0.66), fill='#4b7a5f')
-        for i in range(5):
-            d.rectangle((x + w * (0.34 + i * 0.058), y + h * 0.22, x + w * (0.365 + i * 0.058), y + h * 0.28), fill='#c9a24a')
-            d.rectangle((x + w * (0.34 + i * 0.058), y + h * 0.72, x + w * (0.365 + i * 0.058), y + h * 0.78), fill='#c9a24a')
-        d.ellipse((x + w * 0.58, y + h * 0.52, x + w * 0.90, y + h * 0.90), fill=None, outline='#e6ddc8', width=4)
-        d.line((x + w * 0.82, y + h * 0.84, x + w * 0.94, y + h * 0.96), fill='#e6ddc8', width=5)
-    elif kind == 'quake':
-        vgrad(x, y, w, h, '#dfe4de', '#b9c4bd')
-        d.rectangle((x, y + h * 0.62, x + w, y + h), fill='#a98f6d')
-        d.line((x, y + h * 0.78, x + w * 0.22, y + h * 0.70, x + w * 0.4, y + h * 0.84, x + w * 0.62, y + h * 0.68,
-                x + w * 0.82, y + h * 0.82, x + w, y + h * 0.72), fill='#6b5433', width=4)
-        d.polygon([(x + w * 0.10, y + h * 0.62), (x + w * 0.26, y + h * 0.30), (x + w * 0.42, y + h * 0.62)], fill='#8d9a94')
-        d.polygon([(x + w * 0.44, y + h * 0.62), (x + w * 0.62, y + h * 0.24), (x + w * 0.80, y + h * 0.62)], fill='#7d8b86')
-        d.rectangle((x + w * 0.66, y + h * 0.10, x + w * 0.94, y + h * 0.30), fill='#fdfbf3', outline='#8b949b')
-        d.line((x + w * 0.68, y + h * 0.22, x + w * 0.72, y + h * 0.22, x + w * 0.74, y + h * 0.14,
-                x + w * 0.77, y + h * 0.27, x + w * 0.80, y + h * 0.18, x + w * 0.84, y + h * 0.22, x + w * 0.92, y + h * 0.22),
-               fill=RED, width=2)
+            d.rectangle((x + w * 0.14, y + h * (0.82 + i * 0.045), x + w * 0.86, y + h * (0.865 + i * 0.045)), fill=c)
+        for i in range(9):
+            d.ellipse((x + w * (0.17 + i * 0.018), y + h * 0.94, x + w * (0.18 + i * 0.018), y + h * 0.95), fill='#2c7d4f')
 
 
 DEFS = [
-    ('kyiv', 'EUROPE · WAR', 'Kyiv: 25 killed in new strikes',
-     'German embassy hit; Kharkiv mourns. Winter power cuts deepen.', 'CONFIRMED', '25 KILLED', 'BBC · REUTERS'),
-    ('korea', 'EAST ASIA · JUSTICE', 'Kim Keon Hee: 5-year term upheld',
-     'Supreme Court finalises the former first lady’s gifts case.', 'OFFICIAL', '5 YEARS', 'KOREA HERALD · AP'),
-    ('climate', 'WORLD · CLIMATE', 'November first month above 2°C',
-     'Global average 2.05°C over pre-industrial levels, Copernicus says.', 'REPORTED', '+2.05°C', 'DW · COPERNICUS'),
+    ('kyiv', 'EUROPE · WAR', 'Russian strikes kill 25 across Ukraine',
+     'German embassy damaged in Kyiv; Kharkiv mourns. Winter power cuts deepen.', 'CONFIRMED', '25 KILLED', 'BBC · REUTERS'),
+    ('korea', 'EAST ASIA · JUSTICE', 'Court upholds Kim Keon Hee’s 5-year term',
+     'South Korea’s Supreme Court finalises the former first lady’s gifts case.', 'OFFICIAL', '5 YEARS', 'KOREA HERALD · AP'),
+    ('climate', 'WORLD · CLIMATE', 'November is first month above 2°C',
+     'Global average 2.05°C over pre-industrial levels, Copernicus reports.', 'REPORTED', '+2.05°C', 'DW · COPERNICUS'),
     ('boat', 'AFRICA · MIGRATION', '100+ feared dead off Mauritania',
-     'Survivors reach shore; rescue accounts still differ on the toll.', 'DEVELOPING', '100+', 'AFP · IOM'),
-    ('diplomacy', 'EAST ASIA · DIPLOMACY', 'Kim ends Beijing state visit',
-     'First such trip in 44 years; Xi talks on trade and borders.', 'CONFIRMED', '44 YEARS', 'REUTERS · YONHAP'),
+     'Survivors reach shore; rescue accounts differ on the toll.', 'DEVELOPING', '100+', 'AFP · IOM'),
+    ('diplomacy', 'EAST ASIA · DIPLOMACY', 'Kim Jong Un ends Beijing state visit',
+     'First such trip in 44 years closes with Xi talks on trade and borders.', 'CONFIRMED', '44 YEARS', 'REUTERS · YONHAP'),
     ('oil', 'MIDDLE EAST · ENERGY', 'Oil rises as Gulf attacks spread',
-     'Brent near $96 on shipping risk; Iran warns of retaliation.', 'REPORTED', '$96', 'REUTERS'),
+     'Brent near $96 on shipping risk; Iran warns of wider retaliation.', 'REPORTED', '$96', 'REUTERS'),
     ('gaza', 'MIDDLE EAST · WEATHER', 'Storm batters Gaza’s tent camps',
-     'Rain and wind hit displaced families already short of shelter.', 'REPORTED', 'STORM', 'AL JAZEERA · REUTERS'),
+     'Rain and wind hit displaced families already short of shelter.', 'REPORTED', 'GAZA', 'AL JAZEERA · REUTERS'),
     ('space', 'SPACE · SCIENCE', 'Europa Clipper skims past Earth',
      'Gravity assist at 20:14 UTC sends NASA’s probe on to Jupiter.', 'DUE', '20:14 UTC', 'NASA JPL'),
     ('india', 'SOUTH ASIA · POLITICS', 'India passes 850-seat reform bills',
      'Delimitation and women’s reservation clear the lower house.', 'CONFIRMED', '850 SEATS', 'REUTERS · THE HINDU'),
-    ('nepal', 'SOUTH ASIA · DISASTER', 'Nepal declares flood missing dead',
-     'Thousands missing since the August floods get death certificates.', 'REPORTED', 'THOUSANDS', 'AP · WKMG'),
-    ('chip', 'NORTH AMERICA · TECH', 'Nvidia queried on China chip sales',
-     'US lawmakers question export routes; Asian shares end mixed.', 'REPORTED', 'AI CHIPS', 'AP · CNBC'),
-    ('quake', 'OCEANIA · DISASTER', 'M5.3 quake felt near Mackay',
-     'Offshore Queensland tremor; no tsunami threat reported.', 'CONFIRMED', 'M5.3', 'ABC'),
 ]
 
 
 def card(x, y, w, h, n, kind, kicker, title, desc, status, figure, source, big=False):
     d.rectangle((x, y, x + w, y + h), fill='#fffdf6', outline=LINE, width=1)
-    sh = 96 if big else 66
+    sh = 104 if big else 74
     scene(x + 1, y + 1, w - 2, sh, kind)
-    vignette(x + 1, y + 1, w - 2, sh)
-    d.ellipse((x + 8, y + 8, x + 28, y + 28), fill=RED)
-    text(x + 18, y + 18, str(n), font(SANSB, 11), PAPER, 'mm')
-    fg = font(SANSB, 13 if big else 10)
-    fw = d.textlength(figure, font=fg) + 16
-    d.rectangle((x + w - fw - 6, y + sh - (26 if big else 22), x + w - 6, y + sh - 5), fill=RED)
-    text(x + w - 6 - fw / 2 - 1, y + sh - (21 if big else 18), figure, fg, PAPER, 'mm')
-    ty = y + sh + 7
-    text(x + 7, ty, clip(kicker, font(SANSB, 8), w - 82), font(SANSB, 8), RED)
-    pill(x + w - 6, ty - 3, status, font(SANSB, 7), STATUS_COLOUR.get(status, GREEN))
-    fs = font(SERB, 18 if big else 16)
-    nlines = block(x + 7, ty + 14, title, fs, w - 14, 2, INK, 1)
-    dy = ty + 14 + nlines * (fs.size + 1) + 3
-    dlines = block(x + 7, dy, desc, font(SANS, 9), w - 14, 3 if big else 2, MUTED, 1)
-    text(x + 7, dy + dlines * 10 + 3, clip(source, font(SANSB, 7), w - 14), font(SANSB, 7), '#8a9099')
+    d.ellipse((x + 8, y + 8, x + 30, y + 30), fill=RED)
+    text(x + 19, y + 19, str(n), font(SANSB, 12), PAPER, 'mm')
+    # the key figure rides on the picture, as a newsroom strap
+    fg = font(SANSB, 15 if big else 12)
+    fw = d.textlength(figure, font=fg) + 18
+    d.rectangle((x + w - fw - 7, y + sh - (30 if big else 24), x + w - 7, y + sh - 6), fill=RED)
+    text(x + w - 7 - fw / 2 - 2, y + sh - (25 if big else 20), figure, fg, PAPER, 'mm')
+    ty = y + sh + 8
+    text(x + 8, ty, clip(kicker, font(SANSB, 10), w - 96), font(SANSB, 10), RED)
+    pill(x + w - 8, ty - 2, status, font(SANSB, 8), STATUS_COLOUR.get(status, GREEN))
+    fs = font(SERB, 21 if big else 18)
+    nlines = block(x + 8, ty + 16, title, fs, w - 16, 2, INK, 1)
+    dy = ty + 16 + nlines * (fs.size + 1) + 4
+    dlines = block(x + 8, dy, desc, font(SANS, 10), w - 16, 3 if big else 2, MUTED, 1)
+    text(x + 8, dy + dlines * 11 + 4, clip(source, font(SANSB, 8), w - 16), font(SANSB, 8), '#8a9099')
 
 
 # ---------------------------------------------------------------------- masthead
 d.rectangle((0, 0, W, 122), fill=NAVY)
 text(26, 12, 'THE WORLD IN ONE DAY', font(SANSB, 13), GOLD)
-text(998, 12, '33 STORIES · 10 REGIONS · 13 SOURCES · THU 3 DEC 2026', font(SANSB, 10), '#cfd7e0', 'ra')
+text(998, 12, '33 STORIES · 10 REGIONS · 12 SOURCES · THU 3 DEC 2026', font(SANSB, 10), '#cfd7e0', 'ra')
 text(26, 30, 'Thursday 3 December 2026', font(SERB, 46), PAPER)
 text(26, 86, 'Kyiv counts 25 dead · Kim Keon Hee’s term upheld · November first above 2°C · Clipper flies by tonight', font(SER, 14), '#e6ddc9')
 text(26, 104, 'Every story below happened, or was first reported, on that day, in any time zone.', font(SANS, 10), '#a9b3bf')
@@ -336,24 +292,24 @@ for i, (big, small) in enumerate(figures):
     text(x, 127, big, font(SERB, 22), RED)
     text(x, 151, clip(small, font(SANS, 8), 150), font(SANS, 8), INK)
 d.rectangle((0, 166, W, 182), fill='#f1ebdb')
-spread = 'EUROPE 4 · EAST ASIA 7 · MIDDLE EAST 5 · WORLD 5 · SOUTH ASIA 4 · AMERICAS 3 · AFRICA 2 · OCEANIA 2 · S.E. ASIA 1'
+spread = 'EUROPE 4 · EAST ASIA 7 · MIDDLE EAST 5 · WORLD 6 · SOUTH ASIA 4 · AFRICA 2 · OCEANIA 2 · AMERICAS 2 · S.E. ASIA 1'
 text(26, 169, spread, font(SANSB, 8), '#5c5343')
 
 # -------------------------------------------------------------------------- grid
-for i, spec in enumerate(DEFS[:4]):
-    card(12 + 253 * i, 186, 242, 232, i + 1, *spec, big=True)
-for i, spec in enumerate(DEFS[4:8]):
-    card(12 + 253 * i, 424, 242, 178, i + 5, *spec)
-for i, spec in enumerate(DEFS[8:12]):
-    card(12 + 253 * i, 608, 242, 178, i + 9, *spec)
+for i, spec in enumerate(DEFS[:3]):
+    card(12 + 337 * i, 186, 326, 248, i + 1, *spec, big=True)
+for i, spec in enumerate(DEFS[3:6]):
+    card(12 + 337 * i, 438, 326, 186, i + 4, *spec)
+for i, spec in enumerate(DEFS[6:9]):
+    card(12 + 337 * i, 628, 326, 186, i + 7, *spec)
 
 # ------------------------------------------------------------------ lower band
-d.line((12, 792, 1012, 792), fill=NAVY, width=2)
-text(14, 798, 'WHERE THE NEWS HAPPENED', font(SANSB, 9), NAVY)
-text(256, 798, 'ALSO ON THURSDAY 3 DECEMBER — 21 MORE STORIES', font(SANSB, 9), NAVY)
-text(668, 798, 'DATE CHECK & METHOD', font(SANSB, 9), NAVY)
+d.line((12, 818, 1012, 818), fill=NAVY, width=2)
+text(14, 824, 'WHERE THE NEWS HAPPENED', font(SANSB, 10), NAVY)
+text(306, 824, 'ALSO ON THURSDAY 3 DECEMBER — 24 MORE STORIES', font(SANSB, 10), NAVY)
+text(700, 824, 'DATE CHECK & METHOD', font(SANSB, 10), NAVY)
 
-d.rectangle((12, 814, 248, 994), fill='#e2ece5', outline=LINE)
+d.rectangle((12, 842, 296, 996), fill='#e2ece5', outline=LINE)
 cont = [
     [(0.05, 0.30), (0.16, 0.16), (0.34, 0.20), (0.41, 0.40), (0.31, 0.50), (0.22, 0.44), (0.18, 0.62), (0.11, 0.54)],
     [(0.33, 0.66), (0.44, 0.60), (0.49, 0.78), (0.45, 0.95), (0.39, 0.90), (0.35, 0.80)],
@@ -362,40 +318,38 @@ cont = [
     [(0.79, 0.72), (0.90, 0.69), (0.94, 0.80), (0.86, 0.88), (0.78, 0.83)],
 ]
 for poly in cont:
-    d.polygon([(12 + 236 * px, 814 + 150 * py) for px, py in poly], fill='#9db39a')
-for label, px, py in [('EUROPE', 0.50, 0.18), ('AFRICA', 0.40, 0.66), ('ASIA', 0.62, 0.40),
-                      ('N. AM', 0.14, 0.24), ('S. AM', 0.56, 0.78), ('OCEANIA', 0.82, 0.90)]:
-    text(12 + 236 * px, 814 + 150 * py, label, font(SANSB, 5), '#4a6a4c')
-pins = [(0.56, 0.28), (0.72, 0.22), (0.64, 0.36), (0.40, 0.42), (0.70, 0.50), (0.80, 0.38),
-        (0.86, 0.76), (0.38, 0.70), (0.18, 0.34), (0.52, 0.60), (0.88, 0.30), (0.24, 0.52)]
+    d.polygon([(12 + 284 * px, 842 + 148 * py) for px, py in poly], fill='#9db39a')
+for label, px, py in [('EUROPE', 0.53, 0.20), ('AFRICA', 0.42, 0.66), ('ASIA', 0.60, 0.44),
+                      ('N. AM', 0.17, 0.24), ('S. AM', 0.60, 0.76), ('OCEANIA', 0.84, 0.90)]:
+    text(12 + 284 * px, 842 + 148 * py, label, font(SANSB, 6), '#4a6a4c')
+pins = [(0.58, 0.30), (0.74, 0.24), (0.64, 0.38), (0.42, 0.44), (0.70, 0.52), (0.82, 0.40), (0.87, 0.78), (0.40, 0.72), (0.20, 0.36)]
 for n, (px, py) in enumerate(pins, 1):
-    cx, cy = 12 + 236 * px, 814 + 150 * py
-    d.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), fill=RED)
-    text(cx, cy, str(n), font(SANSB, 8), PAPER, 'mm')
-text(18, 982, 'Pins 1-12 are the pictured stories.', font(SANS, 7), '#4a6a4c')
+    cx, cy = 12 + 284 * px, 842 + 148 * py
+    d.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), fill=RED)
+    text(cx, cy, str(n), font(SANSB, 9), PAPER, 'mm')
+text(18, 984, 'Pins 1-9 are the pictured stories.', font(SANS, 7), '#4a6a4c')
 
 more = [
-    'US · Epstein files bill reaches Trump', 'EUROPE · OSCE meets amid deadlock',
+    'US · Nvidia questioned on AI chips', 'EUROPE · OSCE meets amid deadlock',
     'AFRICA · UN warns famine risk rising', 'ASIA · Hyundai opens $2bn EV plant',
-    'CHINA · Export curbs on legged robots', 'S KOREA · Record $610bn budget passes',
-    'IRAN · Retaliation threat on energy sites', 'SAUDI · Houthi debris injures four',
+    'NEPAL · Flood missing declared dead', 'CHINA · Export curbs on legged robots',
+    'S KOREA · Record $610bn budget passes', 'IRAN · Retaliation threat on energy sites',
+    'SAUDI · Houthi debris injures four', 'AUSTRALIA · M5.3 quake near Mackay',
     'JAPAN · Birth-rate cash plan softened', 'VIETNAM · Belarus leader in Hanoi',
-    'MARKETS · Asian shares end mixed', 'INDIA · Honda shifts EV growth',
+    'MARKETS · Asian shares mixed on chips', 'INDIA · Honda shifts EV growth',
     'SPACE · NASA Terra ends data collection', 'EUROPE · Air-defence gap in talks',
     'GULF · Shipping attacks lift oil risk', 'GLOBAL · Dollar near multi-month high',
     'BANGLADESH · Hasina flight date debated', 'AUSTRALIA · Open: McIlroy opens 71',
-    'TAIWAN · Penguin parade draws crowds', 'BRAZIL · Amazon mining bill advances',
-    'GERMANY · Embassy attack condemned',
+    'TAIWAN · Penguin parade draws crowds', 'WORLD · Disability Day marked',
+    'BRAZIL · Amazon mining bill advances', 'GERMANY · Embassy attack condemned',
 ]
 for col in range(2):
-    for row in range(11 if col == 0 else 10):
-        i = col * 11 + row
-        if i >= len(more):
-            break
-        x = 256 + col * 206
-        y = 816 + row * 13
-        text(x, y, f'{i + 13:02d}', font(SANSB, 7), RED)
-        text(x + 17, y, clip(more[i], font(SANS, 8), 186), font(SANS, 8), INK)
+    for row in range(12):
+        i = col * 12 + row
+        x = 306 + col * 197
+        y = 846 + row * 12
+        text(x, y, f'{i + 10:02d}', font(SANSB, 8), RED)
+        text(x + 18, y, clip(more[i], font(SANS, 8), 181), font(SANS, 8), INK)
 
 checks = [
     ('Clipper flyby', 'scheduled today, 20:14 UTC'),
@@ -403,18 +357,17 @@ checks = [
     ('Kim Keon Hee', 'ruling delivered today'),
     ('Ukraine toll', '25 today; 24 reported on 2 Dec'),
     ('Mauritania', '“more than 100”, survivors differ'),
-    ('Nepal', 'August floods, declared today'),
 ]
 for i, (k, v) in enumerate(checks):
-    y = 816 + i * 22
-    text(668, y, k, font(SANSB, 8), RED)
-    text(668, y + 9, clip(v, font(SANS, 8), 336), font(SANS, 8), INK)
+    y = 844 + i * 22
+    text(700, y, k, font(SANSB, 8), RED)
+    text(700, y + 9, clip(v, font(SANS, 8), 300), font(SANS, 8), INK)
 
-text(668, 956, 'HOW TO READ', font(SANSB, 8), NAVY)
-text(668, 967, 'Confirmed: official, or two outlets.', font(SANS, 7), MUTED)
-text(668, 977, 'Reported: one outlet. Scenes are drawn.', font(SANS, 7), MUTED)
+text(700, 962, 'HOW TO READ', font(SANSB, 8), NAVY)
+text(700, 973, 'Confirmed: official, or two outlets.', font(SANS, 7), MUTED)
+text(700, 982, 'Reported: one outlet. Scenes are drawn.', font(SANS, 7), MUTED)
 
-d.rectangle((0, 1000, W, H), fill=NAVY)
-text(14, 1007, 'Every story happened, or was first reported, on Thursday 3 December 2026. Sources: BBC · Reuters · AP · AFP · DW · Yonhap · Korea Herald · NASA JPL · UN · IOM · ABC · Al Jazeera · CNBC', font(SANS, 7), '#cfd7e0')
+d.rectangle((0, 1002, W, H), fill=NAVY)
+text(14, 1008, 'Every story happened, or was first reported, on Thursday 3 December 2026. Sources: BBC · Reuters · AP · AFP · DW · Yonhap · Korea Herald · NASA JPL · UN · IOM · ABC · Al Jazeera', font(SANS, 7), '#cfd7e0')
 
 img.save(Path(__file__).with_name('entry.png'), optimize=True)
