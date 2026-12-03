@@ -43,6 +43,19 @@ def vgrad(x, y, w, h, top, bottom):
         d.line((x, y + i, x + w - 1, y + i), fill=tuple(round(p + (q - p) * t) for p, q in zip(a, b)))
 
 
+def vignette(x, y, w, h, strength=16):
+    """Darken the edges of an illustration so each card reads as a framed picture."""
+    x, y, w, h = int(x), int(y), int(w), int(h)
+    if w < 8 or h < 8:
+        return
+    base = img.crop((x, y, x + w, y + h)).convert('RGBA')
+    layer = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    pen = ImageDraw.Draw(layer)
+    for i in range(7):
+        pen.rectangle((i, i, w - 1 - i, h - 1 - i), outline=(8, 10, 14, strength))
+    img.paste(Image.alpha_composite(base, layer).convert('RGB'), (x, y))
+
+
 def clip(s, f, width):
     if d.textlength(s, font=f) <= width:
         return s
@@ -130,6 +143,10 @@ def scene(x, y, w, h, kind):
         d.rectangle((x, y + h * 0.78, x + w, y + h), fill='#303b4c')
         flame(x + w * 0.16, y + h * 0.80, w / 300)
         flame(x + w * 0.62, y + h * 0.79, w / 380)
+        for i in range(9):
+            ex = x + w * (0.10 + 0.09 * i)
+            ey = y + h * (0.62 - 0.035 * (i % 4))
+            d.ellipse((ex, ey, ex + 2, ey + 2), fill='#f6b03c')
         for i, c in enumerate(['#171717', '#c8102e', '#f0c419']):
             d.rectangle((x + w * 0.06, y + h * (0.20 + i * 0.035), x + w * 0.19, y + h * (0.235 + i * 0.035)), fill=c)
         d.line((x + w * 0.125, y + h * 0.20, x + w * 0.125, y + h * 0.09), fill='#c9c3b3', width=2)
@@ -285,6 +302,7 @@ def card(x, y, w, h, n, kind, kicker, title, desc, status, figure, source, big=F
     d.rectangle((x, y, x + w, y + h), fill='#fffdf6', outline=LINE, width=1)
     sh = 96 if big else 66
     scene(x + 1, y + 1, w - 2, sh, kind)
+    vignette(x + 1, y + 1, w - 2, sh)
     d.ellipse((x + 8, y + 8, x + 28, y + 28), fill=RED)
     text(x + 18, y + 18, str(n), font(SANSB, 11), PAPER, 'mm')
     fg = font(SANSB, 13 if big else 10)
