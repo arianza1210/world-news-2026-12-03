@@ -256,7 +256,7 @@ DEFS = [
 
 def card(x, y, w, h, n, kind, kicker, title, desc, status, figure, source, big=False):
     d.rectangle((x, y, x + w, y + h), fill='#fffdf6', outline=LINE, width=1)
-    sh = 126 if big else 84
+    sh = 104 if big else 74
     scene(x + 1, y + 1, w - 2, sh, kind)
     d.ellipse((x + 8, y + 8, x + 30, y + 30), fill=RED)
     text(x + 19, y + 19, str(n), font(SANSB, 12), PAPER, 'mm')
