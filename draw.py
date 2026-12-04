@@ -127,23 +127,23 @@ def scene(x, y, w, h, kind):
         d.polygon([(x + w * 0.72, y + h * 0.22), (x + w * 0.80, y + h * 0.27), (x + w * 0.72, y + h * 0.32)], fill='#171a1f')
         d.line((x + w * 0.64, y + h * 0.27, x + w * 0.78, y + h * 0.27), fill='#171a1f', width=2)
     elif kind == 'korea':
-        vgrad(x, y, w, h, '#d6e2de', '#b9cbc7')
-        d.rectangle((x + w * 0.24, y + h * 0.32, x + w * 0.64, y + h * 0.44), fill='#ece3cc')
-        d.polygon([(x + w * 0.24, y + h * 0.32), (x + w * 0.44, y + h * 0.20), (x + w * 0.64, y + h * 0.32)], fill='#dccfb2')
-        d.polygon([(x + w * 0.29, y + h * 0.30), (x + w * 0.44, y + h * 0.23), (x + w * 0.59, y + h * 0.30)], fill='#efe7d1')
+        vgrad(x, y, w, h, '#0b1730', '#27385a')
+        d.ellipse((x + w * 0.74, y + h * 0.08, x + w * 0.86, y + h * 0.20), fill='#f0e6c8')
+        d.rectangle((x + w * 0.10, y + h * 0.34, x + w * 0.90, y + h * 0.82), fill='#1a2540')
+        d.polygon([(x + w * 0.10, y + h * 0.34), (x + w * 0.50, y + h * 0.14), (x + w * 0.90, y + h * 0.34)], fill='#2b3a5c')
+        d.polygon([(x + w * 0.16, y + h * 0.33), (x + w * 0.50, y + h * 0.19), (x + w * 0.84, y + h * 0.33)], fill='#f2e7c6')
+        for i in range(6):
+            cx = x + w * (0.20 + i * 0.12)
+            d.rectangle((cx, y + h * 0.36, cx + w * 0.05, y + h * 0.78), fill='#efe3c0')
+            d.rectangle((cx + w * 0.04, y + h * 0.36, cx + w * 0.05, y + h * 0.78), fill='#c9b992')
+        d.rectangle((x + w * 0.14, y + h * 0.78, x + w * 0.86, y + h * 0.86), fill='#2f3f63')
         for i in range(5):
-            d.rectangle((x + w * (0.275 + i * 0.072), y + h * 0.44, x + w * (0.325 + i * 0.072), y + h * 0.74), fill='#f7f0de')
-            d.rectangle((x + w * (0.315 + i * 0.072), y + h * 0.44, x + w * (0.325 + i * 0.072), y + h * 0.74), fill='#e2d7bd')
-        d.rectangle((x + w * 0.23, y + h * 0.74, x + w * 0.65, y + h * 0.80), fill='#e4dac2')
-        d.rectangle((x + w * 0.21, y + h * 0.80, x + w * 0.67, y + h * 0.86), fill='#d3c8ad')
-        d.rectangle((x + w * 0.71, y + h * 0.18, x + w * 0.91, y + h * 0.215), fill='#1a1a1a')
-        d.rectangle((x + w * 0.71, y + h * 0.215, x + w * 0.91, y + h * 0.25), fill='#c8102e')
-        d.rectangle((x + w * 0.71, y + h * 0.25, x + w * 0.91, y + h * 0.285), fill='#1b3f8f')
-        d.ellipse((x + w * 0.755, y + h * 0.13, x + w * 0.815, y + h * 0.245), fill='#d8483f')
-        d.ellipse((x + w * 0.762, y + h * 0.175, x + w * 0.808, y + h * 0.205), fill='#2f5aa8')
-        d.rectangle((x + w * 0.775, y + h * 0.40, x + w * 0.795, y + h * 0.60), fill='#6b5437')
-        d.rectangle((x + w * 0.69, y + h * 0.58, x + w * 0.885, y + h * 0.665), fill='#8a6b47')
-        d.ellipse((x + w * 0.745, y + h * 0.31, x + w * 0.825, y + h * 0.41), fill='#5c4a33')
+            for row in range(2):
+                d.rectangle((x + w * (0.16 + i * 0.14), y + h * (0.60 + row * 0.09),
+                             x + w * (0.20 + i * 0.14), y + h * (0.64 + row * 0.09)), fill='#f6c65f')
+        d.rectangle((x + w * 0.42, y + h * 0.06, x + w * 0.46, y + h * 0.20), fill='#c8c2b0')
+        d.polygon([(x + w * 0.46, y + h * 0.06), (x + w * 0.62, y + h * 0.10), (x + w * 0.46, y + h * 0.14)], fill='#c8102e')
+        d.rectangle((x + w * 0.02, y + h * 0.86, x + w * 0.98, y + h), fill='#16203a')
     elif kind == 'climate':
         vgrad(x, y, w, h, '#0b1727', '#22374f')
         d.ellipse((x + w * 0.07, y + h * 0.12, x + w * 0.52, y + h * 0.84), fill='#2b7fa2', outline='#d3e6ec', width=2)
@@ -171,17 +171,22 @@ def scene(x, y, w, h, kind):
         for i in range(3):
             d.line((x + w * (0.36 + i * 0.07), y + h * 0.55, x + w * (0.36 + i * 0.07), y + h * 0.62), fill='#5d3a2c', width=2)
     elif kind == 'diplomacy':
-        vgrad(x, y, w, h, '#c9d8cf', '#9fb5a6')
-        d.rectangle((x, y + h * 0.70, x + w, y + h), fill='#6f8a72')
-        d.rectangle((x + w * 0.04, y + h * 0.58, x + w * 0.96, y + h * 0.66), fill='#cbb28a')
-        d.rectangle((x + w * 0.10, y + h * 0.36, x + w * 0.52, y + h * 0.58), fill='#e8e1cd')
+        vgrad(x, y, w, h, '#0c1a2e', '#243854')
         for i in range(7):
-            d.rectangle((x + w * (0.12 + i * 0.057), y + h * 0.44, x + w * (0.155 + i * 0.057), y + h * 0.52), fill='#20304a')
-        d.rectangle((x + w * 0.12, y + h * 0.40, x + w * 0.50, y + h * 0.44), fill='#d8cfb6')
-        d.rectangle((x + w * 0.56, y + h * 0.44, x + w * 0.60, y + h * 0.58), fill='#8c1c1c')
-        d.polygon([(x + w * 0.60, y + h * 0.44), (x + w * 0.84, y + h * 0.47), (x + w * 0.60, y + h * 0.50)], fill='#c8102e')
-        d.polygon([(x + w * 0.86, y + h * 0.36), (x + w * 0.90, y + h * 0.36), (x + w * 0.88, y + h * 0.30)], fill=GOLD)
-        d.ellipse((x + w * 0.07, y + h * 0.74, x + w * 0.12, y + h * 0.80), fill='#8fa78f')
+            d.rectangle((x + w * (0.02 + i * 0.14), y + h * 0.10, x + w * (0.08 + i * 0.14), y + h * 0.26), fill='#f4c86a')
+        d.rectangle((x, y + h * 0.60, x + w, y + h), fill='#1a2740')
+        d.rectangle((x + w * 0.04, y + h * 0.36, x + w * 0.96, y + h * 0.62), fill='#1f3f39')
+        d.rectangle((x + w * 0.04, y + h * 0.36, x + w * 0.96, y + h * 0.42), fill='#2c574f')
+        for i in range(8):
+            d.rectangle((x + w * (0.08 + i * 0.11), y + h * 0.44, x + w * (0.15 + i * 0.11), y + h * 0.54), fill='#f7dfa6')
+        d.ellipse((x + w * 0.10, y + h * 0.30, x + w * 0.18, y + h * 0.40), fill='#c8102e')
+        d.rectangle((x + w * 0.06, y + h * 0.62, x + w * 0.94, y + h * 0.68), fill='#33221a')
+        d.rectangle((x, y + h * 0.70, x + w, y + h * 0.74), fill='#4a5a72')
+        for i in range(4):
+            cx = x + w * (0.16 + i * 0.22)
+            d.ellipse((cx, y + h * 0.62, cx + w * 0.08, y + h * 0.72), fill='#0e1626')
+        d.rectangle((x + w * 0.72, y + h * 0.20, x + w * 0.86, y + h * 0.24), fill='#f2e7c6')
+        d.rectangle((x + w * 0.72, y + h * 0.245, x + w * 0.86, y + h * 0.285), fill='#c8102e')
     elif kind == 'oil':
         vgrad(x, y, w, h, '#2a6484', '#12374f')
         d.polygon([(x + w * 0.06, y + h * 0.56), (x + w * 0.78, y + h * 0.56), (x + w * 0.70, y + h * 0.74), (x + w * 0.16, y + h * 0.74)], fill='#2b333a')
@@ -219,19 +224,19 @@ def scene(x, y, w, h, kind):
         d.line((x + w * 0.22, y + h * 0.88, x + w * 0.80, y + h * 0.18), fill=GOLD, width=2)
         d.ellipse((x + w * 0.78, y + h * 0.15, x + w * 0.83, y + h * 0.20), fill=GOLD)
     elif kind == 'india':
-        vgrad(x, y, w, h, '#cfdccd', '#a9bfae')
-        d.rectangle((x + w * 0.14, y + h * 0.54, x + w * 0.86, y + h * 0.80), fill='#eae2cc')
-        d.ellipse((x + w * 0.30, y + h * 0.14, x + w * 0.70, y + h * 0.56), fill='#dbcdaa')
-        d.ellipse((x + w * 0.36, y + h * 0.20, x + w * 0.64, y + h * 0.50), fill='#e9dfc4')
-        d.rectangle((x + w * 0.485, y + h * 0.05, x + w * 0.515, y + h * 0.18), fill='#b9a173')
-        for i in range(6):
-            d.rectangle((x + w * (0.19 + i * 0.107), y + h * 0.54, x + w * (0.245 + i * 0.107), y + h * 0.80), fill='#d5c7a5')
+        vgrad(x, y, w, h, '#101c30', '#243a5c')
+        d.polygon([(x + w * 0.50, y + h * 0.04), (x + w * 0.74, y + h * 0.30), (x + w * 0.26, y + h * 0.30)], fill='#2c3f63')
+        d.ellipse((x + w * 0.40, y + h * 0.10, x + w * 0.60, y + h * 0.26), fill='#f3d38a')
+        d.rectangle((x + w * 0.30, y + h * 0.32, x + w * 0.70, y + h * 0.37), fill='#e8dfc4')
+        for row in range(3):
+            for i in range(9 - row):
+                cx = x + w * (0.09 + row * 0.045 + i * 0.083)
+                cy = y + h * (0.42 + row * 0.16)
+                d.rectangle((cx, cy, cx + w * 0.06, cy + h * 0.11), fill='#f2b544')
+                d.rectangle((cx, cy, cx + w * 0.06, cy + h * 0.035), fill='#d99a2c')
+        d.rectangle((x, y + h * 0.86, x + w, y + h), fill='#17233c')
         for i, c in enumerate(['#e07b2f', '#f4f2ea', '#2c7d4f']):
-            d.rectangle((x + w * 0.14, y + h * (0.82 + i * 0.045), x + w * 0.86, y + h * (0.865 + i * 0.045)), fill=c)
-        for i in range(9):
-            d.ellipse((x + w * (0.17 + i * 0.018), y + h * 0.94, x + w * (0.18 + i * 0.018), y + h * 0.95), fill='#2c7d4f')
-
-
+            d.rectangle((x + w * 0.03, y + h * (0.05 + i * 0.045), x + w * 0.14, y + h * (0.085 + i * 0.045)), fill=c)
 DEFS = [
     ('kyiv', 'EUROPE · WAR', 'Russian strikes kill 25 across Ukraine',
      'German embassy damaged in Kyiv; Kharkiv mourns. Winter power cuts deepen.', 'CONFIRMED', '25 KILLED', 'BBC · REUTERS'),
