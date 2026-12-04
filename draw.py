@@ -268,7 +268,7 @@ def card(x, y, w, h, n, kind, kicker, title, desc, status, figure, source, big=F
     ty = y + sh + 8
     text(x + 8, ty, clip(kicker, font(SANSB, 10), w - 96), font(SANSB, 10), RED)
     pill(x + w - 8, ty - 2, status, font(SANSB, 8), STATUS_COLOUR.get(status, GREEN))
-    fs = font(SERB, 25 if big else 18)
+    fs = font(SERB, 21 if big else 18)
     nlines = block(x + 8, ty + 16, title, fs, w - 16, 2, INK, 1)
     dy = ty + 16 + nlines * (fs.size + 1) + 4
     dlines = block(x + 8, dy, desc, font(SANS, 10), w - 16, 3 if big else 2, MUTED, 1)
